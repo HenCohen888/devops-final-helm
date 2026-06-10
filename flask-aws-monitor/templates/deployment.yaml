@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: {{ include "flask-aws-monitor.fullname" . }}
+  labels:
+    app: {{ include "flask-aws-monitor.name" . }}
+
+spec:
+  replicas: {{ .Values.replicaCount }}
+
+  selector:
+    matchLabels:
+      app: {{ include "flask-aws-monitor.name" . }}
+
+  template:
+    metadata:
+      labels:
+        app: {{ include "flask-aws-monitor.name" . }}
+
+    spec:
+      containers:
+        - name: {{ include "flask-aws-monitor.name" . }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+
+          ports:
+            - containerPort: {{ .Values.service.targetPort }}
+
+          volumeMounts:
+            - name: aws-credentials
+              mountPath: {{ .Values.awsCredentials.mountPath }}
+              readOnly: true
+
+      volumes:
+        - name: aws-credentials
+          secret:
+            secretName: {{ .Values.awsCredentials.secretName }}
